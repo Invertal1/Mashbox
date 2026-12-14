@@ -90,6 +90,7 @@ private fun OpeningContent(vm: GameViewModel, drop: Drop) {
     val rise = remember { Animatable(0f) }
 
     var revealAt by remember { mutableStateOf(-1f) }
+    var skipped by remember { mutableStateOf(false) }
 
     LaunchedEffect(Unit) {
         val shakeMs = 1500 + r.ordinal * 300
@@ -101,10 +102,14 @@ private fun OpeningContent(vm: GameViewModel, drop: Drop) {
         val ticks = 6 + r.ordinal * 2
 
         repeat(ticks) { i ->
+            if (skipped) return@LaunchedEffect
+
             SoundFx.tick()
             SoundFx.buzz(20L + i * 4L)
             delay(shakeMs / ticks.toLong())
         }
+
+        if (skipped) return@LaunchedEffect
 
         SoundFx.whoosh()
 
@@ -122,6 +127,8 @@ private fun OpeningContent(vm: GameViewModel, drop: Drop) {
 
         delay(260)
 
+        if (skipped) return@LaunchedEffect
+
         revealAt = timeState.value
 
         SoundFx.reveal(r.ordinal)
@@ -132,8 +139,13 @@ private fun OpeningContent(vm: GameViewModel, drop: Drop) {
             tween(900, easing = FastOutSlowInEasing)
         )
 
+        if (skipped) return@LaunchedEffect
+
         delay(700L + r.ordinal * 120L)
-        vm.replace(Screen.REWARD)
+
+        if (!skipped) {
+            vm.replace(Screen.REWARD)
+        }
     }
 
     val styleMul = when (type) {
@@ -261,6 +273,7 @@ private fun OpeningContent(vm: GameViewModel, drop: Drop) {
                 .padding(20.dp)
                 .clip(RoundedCornerShape(50))
                 .clickable {
+                    skipped = true
                     vm.replace(Screen.REWARD)
                 }
                 .padding(12.dp)
@@ -326,9 +339,7 @@ private fun RewardContent(vm: GameViewModel, drop: Drop) {
             .fillMaxSize()
             .background(DarkTop)
             .graphicsLayer {
-                translationX =
-                    kotlin.math.sin(t.toDouble() * 70.0).toFloat() *
-                    shakeA.value * 12.dp.toPx()
+                translationX = (shakeA.value - 0.5f) * 24.dp.toPx()
             }
             .drawBehind {
                 drawRect(
