@@ -33,13 +33,11 @@ import com.mashbox.game.logic.Screen
 import com.mashbox.game.ui.components.*
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import kotlin.math.cos
-import kotlin.math.sin
 
 private val DarkTop = Color(0xFF0E1020)
 private val DarkBottom = Color(0xFF1C1F3A)
 
-private fun fxScale(q: Int) = when (q) {
+private fun fxScale(q: Int): Float = when (q) {
     0 -> 0.3f
     1 -> 0.65f
     else -> 1f
@@ -56,7 +54,11 @@ private fun particleColors(r: Rarity, t: Float): List<Color> =
             Color.White
         )
     } else {
-        listOf(r.color, Color.White, lerp(r.color, Color.White, 0.5f))
+        listOf(
+            r.color,
+            Color.White,
+            lerp(r.color, Color.White, 0.5f)
+        )
     }
 
 // ============ АНИМАЦИЯ ОТКРЫТИЯ ============
@@ -93,10 +95,7 @@ private fun OpeningContent(vm: GameViewModel, drop: Drop) {
         val shakeMs = 1500 + r.ordinal * 300
 
         launch {
-            shake.animateTo(
-                1f,
-                tween(shakeMs, easing = LinearEasing)
-            )
+            shake.animateTo(1f, tween(shakeMs, easing = LinearEasing))
         }
 
         val ticks = 6 + r.ordinal * 2
@@ -151,9 +150,7 @@ private fun OpeningContent(vm: GameViewModel, drop: Drop) {
         Modifier
             .fillMaxSize()
             .background(
-                Brush.verticalGradient(
-                    listOf(DarkTop, DarkBottom)
-                )
+                Brush.verticalGradient(listOf(DarkTop, DarkBottom))
             )
     ) {
         Rays(
@@ -187,15 +184,15 @@ private fun OpeningContent(vm: GameViewModel, drop: Drop) {
                             val inten = shake.value * (1f - open.value)
 
                             translationX =
-                                sin(t * 55f).toFloat() *
+                                kotlin.math.sin(t.toDouble() * 55.0).toFloat() *
                                 inten * 14.dp.toPx() * styleMul
 
                             translationY =
-                                cos(t * 43f).toFloat() *
+                                kotlin.math.cos(t.toDouble() * 43.0).toFloat() *
                                 inten * 6.dp.toPx() * styleMul
 
                             rotationZ =
-                                sin(t * 37f).toFloat() *
+                                kotlin.math.sin(t.toDouble() * 37.0).toFloat() *
                                 inten * 3.5f * styleMul
 
                             val sc =
@@ -208,7 +205,7 @@ private fun OpeningContent(vm: GameViewModel, drop: Drop) {
                     open = open.value,
                     glow =
                         (0.3f + 0.7f * shake.value) *
-                        (0.7f + 0.3f * sin(t * 12f).toFloat()),
+                        (0.7f + 0.3f * kotlin.math.sin(t.toDouble() * 12.0).toFloat()),
                     inner = lerp(Color.White, live, 0.6f),
                     phase = t * 0.3f
                 )
@@ -226,8 +223,7 @@ private fun OpeningContent(vm: GameViewModel, drop: Drop) {
                             scaleX = sc
                             scaleY = sc
 
-                            alpha = (rise.value * 2f)
-                                .coerceIn(0f, 1f)
+                            alpha = (rise.value * 2f).coerceIn(0f, 1f)
                         }
                     )
                 }
@@ -331,7 +327,7 @@ private fun RewardContent(vm: GameViewModel, drop: Drop) {
             .background(DarkTop)
             .graphicsLayer {
                 translationX =
-                    sin(t * 70f).toFloat() *
+                    kotlin.math.sin(t.toDouble() * 70.0).toFloat() *
                     shakeA.value * 12.dp.toPx()
             }
             .drawBehind {
@@ -395,18 +391,12 @@ private fun RewardContent(vm: GameViewModel, drop: Drop) {
             Spacer(Modifier.height(24.dp))
 
             Text(
-                if (drop.isNew) {
-                    "НОВИНКА!"
-                } else {
-                    "Уже в коллекции ×${drop.count}"
-                },
+                if (drop.isNew) "НОВИНКА!"
+                else "Уже в коллекции ×${drop.count}",
                 fontSize = 20.sp,
                 fontWeight = FontWeight.Black,
-                color = if (drop.isNew) {
-                    Color(0xFFFFE066)
-                } else {
-                    Color.White.copy(alpha = 0.7f)
-                }
+                color = if (drop.isNew) Color(0xFFFFE066)
+                else Color.White.copy(alpha = 0.7f)
             )
 
             Spacer(Modifier.weight(1f))
@@ -508,11 +498,8 @@ private fun RewardContent(vm: GameViewModel, drop: Drop) {
                     }
                 ) {
                     Text(
-                        if (type.price == 0) {
-                            "Открыть ещё (бесплатно)"
-                        } else {
-                            "Открыть ещё (${type.price})"
-                        },
+                        if (type.price == 0) "Открыть ещё (бесплатно)"
+                        else "Открыть ещё (${type.price})",
                         fontSize = 18.sp,
                         fontWeight = FontWeight.Black,
                         color = Color.White
@@ -527,9 +514,7 @@ private fun RewardContent(vm: GameViewModel, drop: Drop) {
                     .fillMaxWidth()
                     .height(76.dp),
                 color = Color.White,
-                onClick = {
-                    vm.goHome()
-                }
+                onClick = { vm.goHome() }
             ) {
                 Text(
                     "Забрать",
